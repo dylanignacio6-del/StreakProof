@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Streakproof</title>
+<meta name="theme-color" content="#0B0B0E">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,200;0,9..144,300;0,9..144,400;1,9..144,200;1,9..144,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0B0B0E;
+  --surface: #111114;
+  --card: #18181C;
+  --card-hover: #1E1E23;
+  --border: rgba(255,255,255,0.07);
+  --border-m: rgba(255,255,255,0.12);
+  --text: #EDE8DF;
+  --muted: #686560;
+  --faint: #252428;
+  --accent: #C8913B;
+  --accent-l: #E0AA58;
+  --accent-d: #A07228;
+  --accent-f: rgba(200,145,59,0.09);
+  --accent-b: rgba(200,145,59,0.18);
+  --recovery: #C85C5C;
+  --recovery-f: rgba(200,92,92,0.09);
+  --recovery-b: rgba(200,92,92,0.18);
+  --success: #5A9E72;
+  --success-f: rgba(90,158,114,0.09);
+  --success-b: rgba(90,158,114,0.2);
+  --serif: 'Fraunces', Georgia, serif;
+  --sans: 'DM Sans', system-ui, sans-serif;
+  --r: 14px;
+  --r-lg: 20px;
+  --r-xl: 26px;
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { background: var(--bg); }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100dvh;
+}
+
+#app {
+  max-width: 430px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  position: relative;
+}
+
+.screen {
+  display: none;
+  min-height: 100dvh;
+  flex-direction: column;
+}
+.screen.active { display: flex; }
+
+.page {
+  padding: 0 24px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Typography ── */
+.serif { font-family: var(--serif); }
+.t-muted { color: var(--muted); }
+.t-accent { color: var(--accent); }
+.t-recovery { color: var(--recovery); }
+.t-success { color: var(--success); }
+.label {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ── Buttons ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  border-radius: var(--r);
+  cursor: pointer;
+  font-family: var(--sans);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  padding: 15px 24px;
+  width: 100%;
+  transition: opacity 0.18s, transform 0.12s;
+  letter-spacing: 0.01em;
+}
+.btn:active { transform: scale(0.975); }
+.btn:disabled { opacity: 0.5; cursor: default; transform: none; }
+
+.btn-primary { background: var(--accent); color: #0B0B0E; }
+.btn-primary:hover:not(:disabled) { background: var(--accent-l); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+.btn-ghost:hover { color: var(--text); border-color: var(--border-m); }
+
+.btn-recovery {
+  background: var(--recovery-f);
+  color: var(--recovery);
+  border: 1px solid var(--recovery-b);
+}
+
+.btn-back {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 0.875rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  width: auto;
+}
+.btn-back:hover { color: var(--text); }
+
+/* ── Inputs ── */
+.input, textarea {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 0.9375rem;
+  padding: 13px 16px;
+  width: 100%;
+  transition: border-color 0.2s;
+  outline: none;
+  -webkit-appearance: none;
+}
+.input:focus, textarea:focus { border-color: var(--accent-b); }
+.input::placeholder, textarea::placeholder { color: var(--muted); }
+textarea { resize: none; line-height: 1.6; }
+
+/* ── Cards ── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 20px;
+}
+.card-sm {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 14px 16px;
+}
+
+/* ── Pills / category selector ── */
+.pill-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pill {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 13px 14px;
+  cursor: pointer;
+  font-family: var(--sans);
+  font-size: 0.875rem;
+  color: var(--muted);
+  text-align: left;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pill:hover { border-color: var(--border-m); color: var(--text); }
+.pill.sel {
+  border-color: var(--accent-b);
+  background: var(--accent-f);
+  color: var(--text);
+}
+
+/* ── Nav ── */
+.nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 430px;
+  background: rgba(11,11,14,0.9);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  padding: 10px 16px 28px;
+  display: flex;
+  z-index: 100;
+}
+.nav-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  padding: 8px 4px;
+  border-radius: 10px;
+  transition: color 0.2s;
+  letter-spacing: 0.03em;
+}
+.nav-btn svg { width: 20px; height: 20px; }
+.nav-btn.on { color: var(--accent); }
+
+/* ── Badge ── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--accent-f);
+  border: 1px solid var(--accent-b);
+  border-radius: 20px;
+  padding: 3px 10px;
+  font-size: 0.6875rem;
+  color: var(--accent);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+.badge-pro { background: var(--accent); color: #0B0B0E; border: none; }
+
+/* ── Dots (week) ── */
+.dot-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.dot {
+  aspect-ratio: 1;
+  border-radius: 6px;
+  background: var(--faint);
+  transition: background 0.3s;
+}
+.dot.hit { background: var(--accent); }
+.dot.miss { background: rgba(200,92,92,0.22); }
+.dot.now { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* ── History grid ── */
+.hist-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.hist-cell {
+  aspect-ratio: 1;
+  border-radius: 5px;
+  background: var(--faint);
+}
+.hist-cell.hit { background: var(--accent); }
+.hist-cell.miss { background: rgba(200,92,92,0.18); }
+.hist-cell.future { opacity: 0.2; }
+.hist-cell.now { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* ── Streak ring ── */
+.ring-wrap { display: flex; align-items: center; justify-content: center; }
+
+/* ── Recovery segments ── */
+.rec-bar { display: flex; gap: 6px; margin: 14px 0 10px; }
+.rec-seg {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--faint);
+  transition: background 0.4s;
+}
+.rec-seg.done { background: var(--success); }
+.rec-seg.cur { background: var(--accent); }
+
+/* ── Progress bar (onboarding) ── */
+.prog-wrap { background: var(--faint); border-radius: 3px; height: 3px; overflow: hidden; }
+.prog-fill { height: 100%; border-radius: 3px; background: var(--accent); transition: width 0.5s cubic-bezier(0.4,0,0.2,1); }
+
+/* ── Stat row ── */
+.stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.stat-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--r); padding: 16px; }
+.stat-lbl { font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.stat-val { font-family: var(--serif); font-size: 1.875rem; font-weight: 300; line-height: 1; }
+
+/* ── Animations ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.fu  { animation: fadeUp 0.35s ease both; }
+.fu1 { animation: fadeUp 0.35s 0.05s ease both; }
+.fu2 { animation: fadeUp 0.35s 0.10s ease both; }
+.fu3 { animation: fadeUp 0.35s 0.15s ease both; }
+.fu4 { animation: fadeUp 0.35s 0.20s ease both; }
+.fu5 { animation: fadeUp 0.35s 0.25s ease both; }
+
+@keyframes pop {
+  0%   { transform: scale(0); opacity: 0; }
+  65%  { transform: scale(1.15); }
+  100% { transform: scale(1); opacity: 1; }
+}
+.pop { animation: pop 0.45s cubic-bezier(0.34,1.56,0.64,1) both; }
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.5; }
+}
+
+/* ── Misc ── */
+.divider { height: 1px; background: var(--border); margin: 16px 0; }
+.gap { display: flex; flex-direction: column; gap: 10px; }
+.row { display: flex; align-items: center; }
+.sb { justify-content: space-between; }
+::-webkit-scrollbar { display: none; }
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ════════════════════════════════════
+     ONBOARDING
+════════════════════════════════════ -->
+<div id="s-onboard" class="screen active">
+
+  <!-- Step 0: Welcome -->
+  <div id="ob-0" class="page" style="justify-content:space-between;padding-top:64px;padding-bottom:48px;">
+    <div class="fu">
+      <div style="width:50px;height:50px;background:var(--accent-f);border:1px solid var(--accent-b);border-radius:var(--r);display:flex;align-items:center;justify-content:center;margin-bottom:36px;">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+          <path d="M11 2.5L13.3 8.2H19.5L14.5 11.8L16.5 18L11 14.5L5.5 18L7.5 11.8L2.5 8.2H8.7L11 2.5Z" fill="var(--accent)"/>
+        </svg>
+      </div>
+      <p class="label" style="margin-bottom:10px;">Streakproof</p>
+      <h1 class="serif" style="font-size:3rem;font-weight:200;line-height:1.08;letter-spacing:-0.02em;margin-bottom:20px;">
+        Built for the<br><em>consistent</em> you.
+      </h1>
+      <p style="color:var(--muted);font-size:0.9375rem;line-height:1.75;max-width:320px;">
+        Most habit apps celebrate streaks.<br>This one helps you <em style="color:var(--text);">survive when you miss one</em>.
+      </p>
+    </div>
+    <div class="fu3">
+      <button class="btn btn-primary" style="margin-bottom:12px;" onclick="ob(1)">Get started — it's free</button>
+      <p style="text-align:center;font-size:0.8125rem;color:var(--muted);">No account needed &middot; Takes 60 seconds</p>
+    </div>
+  </div>
+
+  <!-- Step 1: Habit -->
+  <div id="ob-1" style="display:none;flex-direction:column;" class="page" style="padding-top:56px;">
+    <div style="padding-top:56px;flex:1;">
+      <div class="fu">
+        <p class="label" style="margin-bottom:10px;">1 of 2</p>
+        <h2 class="serif" style="font-size:2.2rem;font-weight:200;line-height:1.1;letter-spacing:-0.02em;margin-bottom:10px;">What habit<br>are you building?</h2>
+        <p style="color:var(--muted);font-size:0.875rem;margin-bottom:32px;">Pick the one thing that changes everything<br>if you actually stick to it.</p>
+      </div>
+      <div class="fu1">
+        <p class="label" style="margin-bottom:10px;">Category</p>
+        <div class="pill-grid" id="cat-grid" style="margin-bottom:24px;">
+          <button class="pill sel" data-cat="health" onclick="selCat(this)"><span style="font-size:18px;">💪</span> Health &amp; fitness</button>
+          <button class="pill" data-cat="mind"   onclick="selCat(this)"><span style="font-size:18px;">🧠</span> Mind &amp; learning</button>
+          <button class="pill" data-cat="work"   onclick="selCat(this)"><span style="font-size:18px;">⚡</span> Deep work</button>
+          <button class="pill" data-cat="sleep"  onclick="selCat(this)"><span style="font-size:18px;">🌙</span> Sleep &amp; rest</button>
+        </div>
+        <p class="label" style="margin-bottom:10px;">Habit name</p>
+        <input class="input" id="in-habit" type="text" placeholder="e.g. Morning run, No phone after 9pm…" maxlength="50">
+        <p style="font-size:0.8125rem;color:var(--muted);margin-top:8px;">Keep it specific. Vague habits are harder to stick to.</p>
+      </div>
+    </div>
+    <div class="fu4" style="padding-top:24px;padding-bottom:48px;">
+      <div class="prog-wrap" style="margin-bottom:20px;"><div class="prog-fill" style="width:50%"></div></div>
+      <button class="btn btn-primary" onclick="ob(2)">Continue</button>
+    </div>
+  </div>
+
+  <!-- Step 2: Why + Name -->
+  <div id="ob-2" style="display:none;flex-direction:column;" class="page">
+    <div style="padding-top:56px;flex:1;">
+      <div class="fu">
+        <p class="label" style="margin-bottom:10px;">2 of 2</p>
+        <h2 class="serif" style="font-size:2.2rem;font-weight:200;line-height:1.1;letter-spacing:-0.02em;margin-bottom:10px;">Make it<br><em>personal.</em></h2>
+        <p style="color:var(--muted);font-size:0.875rem;margin-bottom:32px;">This is what you'll see on your hardest days.</p>
+      </div>
+      <div class="fu1 gap">
+        <div>
+          <p class="label" style="margin-bottom:10px;">Your first name</p>
+          <input class="input" id="in-name" type="text" placeholder="What should we call you?" maxlength="30">
+        </div>
+        <div>
+          <p class="label" style="margin-bottom:10px;">Why does this habit matter?</p>
+          <textarea class="input" id="in-why" rows="3" placeholder="Write honestly. This is just for you." style="min-height:88px;"></textarea>
+          <p style="font-size:0.8125rem;color:var(--muted);margin-top:8px;">Private. Never shared.</p>
+        </div>
+      </div>
+    </div>
+    <div class="fu4" style="padding-top:24px;padding-bottom:48px;">
+      <div class="prog-wrap" style="margin-bottom:20px;"><div class="prog-fill" style="width:100%"></div></div>
+      <button class="btn btn-primary" onclick="finishOb()">Start my streak</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     DASHBOARD
+════════════════════════════════════ -->
+<div id="s-dash" class="screen" style="padding-bottom:80px;">
+  <div class="page" style="padding-top:44px;overflow-y:auto;">
+
+    <!-- Header row -->
+    <div class="row sb fu" style="margin-bottom:32px;">
+      <div>
+        <p class="label" id="d-greeting" style="margin-bottom:2px;">Good morning</p>
+        <p style="font-size:1rem;font-weight:500;" id="d-name">—</p>
+      </div>
+      <button onclick="go('premium')" style="background:none;border:none;cursor:pointer;">
+        <span class="badge" id="d-badge">
+          <svg width="9" height="9" viewBox="0 0 9 9" fill="currentColor"><path d="M4.5 1L5.5 3.5H8L5.8 5L6.7 7.5L4.5 6L2.3 7.5L3.2 5L1 3.5H3.5L4.5 1Z"/></svg>
+          Free
+        </span>
+      </button>
+    </div>
+
+    <!-- Streak ring -->
+    <div class="ring-wrap fu1" style="margin-bottom:20px;">
+      <svg width="188" height="188" viewBox="0 0 188 188" id="ring-svg">
+        <circle cx="94" cy="94" r="80" fill="none" stroke="var(--faint)" stroke-width="5.5"/>
+        <circle id="ring-arc" cx="94" cy="94" r="80" fill="none" stroke="var(--accent)" stroke-width="5.5"
+          stroke-linecap="round"
+          stroke-dasharray="502.65"
+          stroke-dashoffset="502.65"
+          transform="rotate(-90 94 94)"
+          style="transition:stroke-dashoffset 1.1s cubic-bezier(0.4,0,0.2,1),stroke 0.4s"/>
+        <text id="ring-num" x="94" y="86" text-anchor="middle"
+          font-family="Fraunces,Georgia,serif" font-size="50" font-weight="200"
+          fill="var(--text)">0</text>
+        <text id="ring-lbl" x="94" y="108" text-anchor="middle"
+          font-family="DM Sans,sans-serif" font-size="10.5" font-weight="500"
+          letter-spacing="1.5" fill="var(--muted)">DAY STREAK</text>
+      </svg>
+    </div>
+
+    <!-- Habit name + status -->
+    <div class="text-center fu2" style="text-align:center;margin-bottom:24px;">
+      <p class="serif" id="d-habit" style="font-size:1.375rem;font-weight:300;margin-bottom:5px;">—</p>
+      <p id="d-status" style="font-size:0.875rem;color:var(--muted);">Start your streak today</p>
+    </div>
+
+    <!-- Check-in CTA -->
+    <div id="d-cta" class="fu3" style="margin-bottom:24px;"></div>
+
+    <!-- Stat row -->
+    <div class="stat-row fu4" style="margin-bottom:24px;">
+      <div class="stat-card">
+        <div class="stat-lbl">Longest streak</div>
+        <div class="stat-val" id="d-longest">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-lbl">Total check-ins</div>
+        <div class="stat-val" id="d-total">0</div>
+      </div>
+    </div>
+
+    <!-- Week view -->
+    <div class="fu5" style="margin-bottom:20px;">
+      <div class="row sb" style="margin-bottom:10px;">
+        <p class="label">Last 7 days</p>
+        <button onclick="go('history')" style="background:none;border:none;cursor:pointer;color:var(--accent);font-size:0.8125rem;font-family:var(--sans);">Full history →</button>
+      </div>
+      <div class="dot-grid" id="d-dots" style="margin-bottom:5px;"></div>
+      <div id="d-dlbls" style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px;"></div>
+    </div>
+
+    <!-- Recovery card (shown when missed 2+ days) -->
+    <div id="d-rec" style="display:none;margin-bottom:16px;" class="fu5">
+      <div class="card" style="border-color:var(--recovery-b);background:var(--recovery-f);">
+        <div class="row" style="gap:8px;margin-bottom:8px;">
+          <div style="width:7px;height:7px;border-radius:50%;background:var(--recovery);flex-shrink:0;"></div>
+          <p class="label" style="color:var(--recovery);">Recovery mode</p>
+        </div>
+        <p style="font-size:0.9375rem;margin-bottom:12px;" id="d-rec-msg">You missed a day. Don't spiral.</p>
+        <button class="btn-recovery btn" onclick="go('recovery')" style="font-size:0.875rem;padding:11px 16px;">View recovery plan →</button>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="nav">
+    <button class="nav-btn on" onclick="go('dash')">
+      <svg fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 20 20"><path d="M2 8.5L10 2.5L18 8.5V18H13V13H7V18H2V8.5Z"/></svg>
+      Home
+    </button>
+    <button class="nav-btn" onclick="go('history')">
+      <svg fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="14" rx="2"/><path d="M3 8.5H17M8 4V8.5M12 4V8.5"/></svg>
+      History
+    </button>
+    <button class="nav-btn" onclick="go('premium')">
+      <svg fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 20 20"><path d="M10 2.5L12.5 8H18L13.5 11.5L15.5 18L10 14.5L4.5 18L6.5 11.5L2 8H7.5L10 2.5Z"/></svg>
+      Upgrade
+    </button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     HISTORY
+════════════════════════════════════ -->
+<div id="s-history" class="screen" style="padding-bottom:80px;">
+  <div class="page" style="padding-top:44px;overflow-y:auto;">
+    <div class="fu" style="margin-bottom:28px;">
+      <p class="label" style="margin-bottom:6px;">History</p>
+      <h2 class="serif" style="font-size:2rem;font-weight:200;letter-spacing:-0.02em;">Your pattern</h2>
+    </div>
+
+    <!-- Calendar grid: 28 days -->
+    <div class="fu1" style="margin-bottom:24px;">
+      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:4px;">
+        <div style="font-size:0.625rem;color:var(--muted);text-align:center;font-weight:500;">M</div>
+        <div style="font-size:0.625rem;color:var(--muted);text-align:center;font-weight:500;">T</div>
+        <div style="font-size:0.625rem;color:var(--muted);text-align:center;font-weight:500;">W</div>
+        <div style="font-size:0.625rem;color:var(--muted);text-align:center;font-weight:500;">T</div>
+        <div style="font-size:0.625rem;color:var(--muted);text-align:center;font-weight:500;">F</div>
+        <div style="font-size:0.625rem;color:var(--muted);text-align:center;font-weight:500;">S</div>
+        <div style="font-size:0.625rem;color:var(--muted);text-align:center;font-weight:500;">S</div>
+      </div>
+      <div class="hist-grid" id="h-grid"></div>
+    </div>
+
+    <!-- Stats -->
+    <div class="card fu2" style="margin-bottom:12px;">
+      <p class="label" style="margin-bottom:14px;">28-day summary</p>
+      <div class="stat-row">
+        <div>
+          <p style="font-size:0.8125rem;color:var(--muted);margin-bottom:3px;">Completion</p>
+          <p class="serif" style="font-size:1.5rem;font-weight:300;" id="h-rate">—</p>
+        </div>
+        <div>
+          <p style="font-size:0.8125rem;color:var(--muted);margin-bottom:3px;">Best streak</p>
+          <p class="serif" style="font-size:1.5rem;font-weight:300;" id="h-best">—</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Insight -->
+    <div class="card-sm fu3" style="border-color:var(--accent-b);background:var(--accent-f);margin-bottom:16px;">
+      <p style="font-size:0.8rem;font-weight:500;color:var(--accent);margin-bottom:4px;">Insight</p>
+      <p style="font-size:0.875rem;" id="h-insight">Complete a few check-ins to reveal your pattern.</p>
+    </div>
+
+    <!-- Pro teaser: Relapse analysis -->
+    <div class="card fu4" style="opacity:0.55;position:relative;overflow:hidden;margin-bottom:8px;">
+      <div style="position:absolute;top:12px;right:14px;"><span class="badge badge-pro">PRO</span></div>
+      <p class="label" style="margin-bottom:6px;">Relapse analysis</p>
+      <p style="font-size:0.875rem;color:var(--muted);margin-bottom:14px;">Discover when you're most likely to miss and what triggers your breaks.</p>
+      <div style="height:36px;background:var(--faint);border-radius:8px;"></div>
+    </div>
+    <button class="btn btn-ghost" onclick="go('premium')" style="font-size:0.875rem;">Unlock with Pro →</button>
+  </div>
+
+  <div class="nav">
+    <button class="nav-btn" onclick="go('dash')">
+      <svg fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 20 20"><path d="M2 8.5L10 2.5L18 8.5V18H13V13H7V18H2V8.5Z"/></svg>
+      Home
+    </button>
+    <button class="nav-btn on" onclick="go('history')">
+      <svg fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="14" rx="2"/><path d="M3 8.5H17M8 4V8.5M12 4V8.5"/></svg>
+      History
+    </button>
+    <button class="nav-btn" onclick="go('premium')">
+      <svg fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 20 20"><path d="M10 2.5L12.5 8H18L13.5 11.5L15.5 18L10 14.5L4.5 18L6.5 11.5L2 8H7.5L10 2.5Z"/></svg>
+      Upgrade
+    </button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     RECOVERY
+════════════════════════════════════ -->
+<div id="s-recovery" class="screen">
+  <div class="page" style="padding-top:52px;justify-content:space-between;padding-bottom:48px;">
+    <div>
+      <button class="btn-back fu" onclick="go('dash')" style="margin-bottom:28px;">← Dashboard</button>
+
+      <div class="fu1" style="margin-bottom:28px;">
+        <div style="width:48px;height:48px;background:var(--recovery-f);border:1px solid var(--recovery-b);border-radius:var(--r);display:flex;align-items:center;justify-content:center;margin-bottom:20px;">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 6V10M10 14H10.01M19 10C19 14.97 14.97 19 10 19C5.03 19 1 14.97 1 10C1 5.03 5.03 1 10 1C14.97 1 19 5.03 19 10Z" stroke="var(--recovery)" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <p class="label" style="color:var(--recovery);margin-bottom:8px;">Recovery mode</p>
+        <h2 class="serif" id="rec-h" style="font-size:2rem;font-weight:200;line-height:1.1;letter-spacing:-0.02em;margin-bottom:10px;">You slipped.<br>That's human.</h2>
+        <p style="font-size:0.9rem;color:var(--muted);" id="rec-sub">Streaks break. Habits don't have to. Here's how to get back in 3 days.</p>
+      </div>
+
+      <!-- 3-day plan -->
+      <div class="card fu2" style="margin-bottom:14px;">
+        <p class="label" style="margin-bottom:4px;">3-day recovery plan</p>
+        <div class="rec-bar" id="rec-segs">
+          <div class="rec-seg"></div>
+          <div class="rec-seg"></div>
+          <div class="rec-seg"></div>
+        </div>
+        <p style="font-size:0.8125rem;color:var(--muted);margin-bottom:16px;" id="rec-prog">Check in today to begin</p>
+        <div class="divider"></div>
+        <div class="gap">
+          <div id="rd1" class="row" style="gap:12px;">
+            <div id="rd1c" style="width:30px;height:30px;border-radius:50%;background:var(--faint);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:0.75rem;color:var(--muted);font-weight:500;">1</div>
+            <div><p style="font-size:0.9rem;margin-bottom:2px;font-weight:500;">Show up</p><p style="font-size:0.8125rem;color:var(--muted);">Just do it once. Break the inertia.</p></div>
+          </div>
+          <div id="rd2" class="row" style="gap:12px;opacity:0.45;">
+            <div id="rd2c" style="width:30px;height:30px;border-radius:50%;background:var(--faint);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:0.75rem;color:var(--muted);font-weight:500;">2</div>
+            <div><p style="font-size:0.9rem;margin-bottom:2px;font-weight:500;">Do it again</p><p style="font-size:0.8125rem;color:var(--muted);">Momentum rebuilds one rep at a time.</p></div>
+          </div>
+          <div id="rd3" class="row" style="gap:12px;opacity:0.45;">
+            <div id="rd3c" style="width:30px;height:30px;border-radius:50%;background:var(--faint);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:0.75rem;color:var(--muted);font-weight:500;">3</div>
+            <div><p style="font-size:0.9rem;margin-bottom:2px;font-weight:500;">Lock it in</p><p style="font-size:0.8125rem;color:var(--muted);">You're not restarting. You're returning.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reframe quote -->
+      <div class="card-sm fu3" style="border-color:var(--accent-b);background:var(--accent-f);">
+        <p style="font-size:0.9rem;font-style:italic;line-height:1.7;color:var(--text);" id="rec-q">"Consistency is not perfection. It's choosing to return."</p>
+      </div>
+    </div>
+
+    <div class="fu4" style="padding-top:24px;display:flex;flex-direction:column;gap:10px;">
+      <button class="btn btn-primary" id="rec-btn" onclick="doCheckin();go('dash');">
+        <svg width="17" height="17" viewBox="0 0 17 17" fill="none"><path d="M2.5 8.5L6.5 12.5L14 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Check in — start day 1
+      </button>
+      <button class="btn btn-ghost" onclick="go('dash')">Not today</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     PREMIUM
+════════════════════════════════════ -->
+<div id="s-premium" class="screen">
+  <div class="page" style="padding-top:44px;overflow-y:auto;padding-bottom:48px;">
+    <button class="btn-back fu" onclick="go('dash')" style="margin-bottom:28px;">← Back</button>
+
+    <div class="fu1" style="margin-bottom:28px;">
+      <p class="label" style="color:var(--accent);margin-bottom:8px;">Streakproof Pro</p>
+      <h2 class="serif" style="font-size:2.2rem;font-weight:200;line-height:1.08;letter-spacing:-0.02em;margin-bottom:10px;">Stop restarting.<br><em>Start lasting.</em></h2>
+      <p style="font-size:0.9rem;color:var(--muted);">Everything you need to build a habit that actually sticks.</p>
+    </div>
+
+    <!-- Feature list -->
+    <div class="gap fu2" style="margin-bottom:28px;">
+      <div class="card-sm row" style="gap:12px;">
+        <div style="width:36px;height:36px;background:var(--accent-f);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M2 7.5L6 11.5L13 3.5" stroke="var(--accent)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div><p style="font-size:0.9375rem;font-weight:500;margin-bottom:2px;">Multiple habits</p><p style="font-size:0.8125rem;color:var(--muted);">Track everything that matters, not just one thing.</p></div>
+      </div>
+      <div class="card-sm row" style="gap:12px;">
+        <div style="width:36px;height:36px;background:var(--recovery-f);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M7.5 1C3.91 1 1 3.91 1 7.5S3.91 14 7.5 14 14 11.09 14 7.5 11.09 1 7.5 1zm.5 10H7V6.5h1V11zm0-6H7V4h1v1z" fill="var(--recovery)"/></svg>
+        </div>
+        <div><p style="font-size:0.9375rem;font-weight:500;margin-bottom:2px;">Recovery mode</p><p style="font-size:0.8125rem;color:var(--muted);">Guided 3-day plan when you miss. No guilt spiral.</p></div>
+      </div>
+      <div class="card-sm row" style="gap:12px;">
+        <div style="width:36px;height:36px;background:var(--success-f);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M1 10L4.5 6L7.5 9L12 4" stroke="var(--success)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div><p style="font-size:0.9375rem;font-weight:500;margin-bottom:2px;">Relapse analysis</p><p style="font-size:0.8125rem;color:var(--muted);">Understand your miss patterns before they repeat.</p></div>
+      </div>
+      <div class="card-sm row" style="gap:12px;">
+        <div style="width:36px;height:36px;background:var(--accent-f);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><rect x="2" y="2" width="11" height="11" rx="2" stroke="var(--accent)" stroke-width="1.5"/><path d="M4.5 7.5H10.5M4.5 5H10.5M4.5 10H7.5" stroke="var(--accent)" stroke-width="1.25" stroke-linecap="round"/></svg>
+        </div>
+        <div><p style="font-size:0.9375rem;font-weight:500;margin-bottom:2px;">Weekly review</p><p style="font-size:0.8125rem;color:var(--muted);">Reflect every Sunday. Recommit every Monday.</p></div>
+      </div>
+      <div class="card-sm row" style="gap:12px;">
+        <div style="width:36px;height:36px;background:var(--accent-f);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M7.5 1L9 5H13.5L10 7.5L11.5 12L7.5 9.5L3.5 12L5 7.5L1.5 5H6L7.5 1Z" fill="var(--accent)"/></svg>
+        </div>
+        <div><p style="font-size:0.9375rem;font-weight:500;margin-bottom:2px;">Identity plans</p><p style="font-size:0.8125rem;color:var(--muted);">Habits tied to who you're becoming, not just what you do.</p></div>
+      </div>
+    </div>
+
+    <!-- Pricing -->
+    <div class="fu3">
+      <div class="card" id="p-annual-card" style="border-color:var(--accent-b);position:relative;overflow:hidden;margin-bottom:10px;">
+        <div style="position:absolute;top:0;right:0;background:var(--accent);color:#0B0B0E;font-size:0.65rem;font-weight:500;padding:4px 14px;border-radius:0 var(--r-lg) 0 var(--r);">BEST VALUE</div>
+        <p style="font-weight:500;margin-bottom:4px;">Annual plan</p>
+        <div class="row" style="gap:10px;align-items:baseline;margin-bottom:3px;">
+          <p class="serif" style="font-size:1.875rem;font-weight:200;">£29.99<span style="font-family:var(--sans);font-size:0.875rem;color:var(--muted);font-weight:400;">/yr</span></p>
+          <span style="font-size:0.8125rem;color:var(--muted);text-decoration:line-through;">£59.99</span>
+        </div>
+        <p style="font-size:0.8125rem;color:var(--muted);margin-bottom:16px;">£2.49/mo · Save 50%</p>
+        <button class="btn btn-primary" id="p-annual-btn" onclick="buyPro('annual')">Start free 7-day trial</button>
+      </div>
+      <button class="btn btn-ghost" id="p-monthly-btn" onclick="buyPro('monthly')" style="margin-bottom:14px;">Monthly — £5.99/month</button>
+      <p style="font-size:0.8rem;color:var(--muted);text-align:center;">Cancel anytime &middot; 7-day trial on annual &middot; No hidden fees</p>
+    </div>
+  </div>
+</div>
+
+</div><!-- /#app -->
+
+<script>
+// ═══════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════
+
+const KEY = 'sp_v3';
+
+let S = {
+  screen: 'onboard',
+  obStep: 0,
+  name: '',
+  habit: { name: '', why: '', cat: 'health' },
+  checkIns: [],   // ['YYYY-MM-DD', ...]
+  isPro: false,
+  longest: 0,
+};
+
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) S = Object.assign(S, JSON.parse(raw));
+  } catch(e) {}
+}
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {}
+}
+
+// ═══════════════════════════════════════════════════
+// DATE UTILS
+// ═══════════════════════════════════════════════════
+
+function today() {
+  return new Date().toISOString().split('T')[0];
+}
+
+function prev(d) {
+  const dt = new Date(d + 'T00:00:00');
+  dt.setDate(dt.getDate() - 1);
+  return dt.toISOString().split('T')[0];
+}
+
+function daysBetween(a, b) {
+  return Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000);
+}
+
+function greeting() {
+  const h = new Date().getHours();
+  return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+}
+
+// ═══════════════════════════════════════════════════
+// STREAK
+// ═══════════════════════════════════════════════════
+
+function calcStreak(cis) {
+  if (!cis.length) return 0;
+  const set = new Set(cis);
+  let cur = today();
+  // Allow yesterday to keep streak alive if not yet checked in today
+  if (!set.has(cur)) cur = prev(cur);
+  if (!set.has(cur)) return 0;
+  let n = 0;
+  while (set.has(cur)) { n++; cur = prev(cur); }
+  return n;
+}
+
+function missedDays(cis) {
+  if (!cis.length) return 0;
+  const last = [...cis].sort().at(-1);
+  return daysBetween(last, today());
+}
+
+// ═══════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════
+
+function go(name) {
+  document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+  const map = { dash:'s-dash', history:'s-history', recovery:'s-recovery', premium:'s-premium', onboard:'s-onboard' };
+  const id = map[name] || 's-' + name;
+  const el = document.getElementById(id);
+  if (el) el.classList.add('active');
+  S.screen = name;
+  save();
+  if (name === 'dash')     renderDash();
+  if (name === 'history')  renderHistory();
+  if (name === 'recovery') renderRecovery();
+  if (name === 'premium')  renderPremium();
+}
+
+// ═══════════════════════════════════════════════════
+// ONBOARDING
+// ═══════════════════════════════════════════════════
+
+function ob(step) {
+  if (step === 2) {
+    const v = document.getElementById('in-habit').value.trim();
+    if (!v) { flash('in-habit'); return; }
+    S.habit.name = v;
+  }
+  document.querySelectorAll('[id^="ob-"]').forEach(e => e.style.display = 'none');
+  const el = document.getElementById('ob-' + step);
+  if (el) { el.style.display = 'flex'; el.style.flexDirection = 'column'; }
+  S.obStep = step;
+  save();
+}
+
+function selCat(btn) {
+  document.querySelectorAll('#cat-grid .pill').forEach(p => p.classList.remove('sel'));
+  btn.classList.add('sel');
+  S.habit.cat = btn.dataset.cat;
+}
+
+function finishOb() {
+  const nm = document.getElementById('in-name').value.trim();
+  if (!nm) { flash('in-name'); return; }
+  S.name = nm;
+  S.habit.why = document.getElementById('in-why').value.trim();
+  S.habit.name = document.getElementById('in-habit').value.trim() || S.habit.name;
+  save();
+  go('dash');
+}
+
+function flash(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.style.borderColor = 'var(--recovery-b)';
+  el.focus();
+  setTimeout(() => el.style.borderColor = '', 1600);
+}
+
+// ═══════════════════════════════════════════════════
+// CHECK-IN
+// ═══════════════════════════════════════════════════
+
+function doCheckin() {
+  const t = today();
+  if (!S.checkIns.includes(t)) S.checkIns.push(t);
+  const streak = calcStreak(S.checkIns);
+  if (streak > S.longest) S.longest = streak;
+  save();
+}
+
+// ═══════════════════════════════════════════════════
+// DASHBOARD RENDER
+// ═══════════════════════════════════════════════════
+
+function renderDash() {
+  const t = today();
+  const { checkIns, name, habit, isPro } = S;
+  const hit = checkIns.includes(t);
+  const streak = calcStreak(checkIns);
+  const missed = missedDays(checkIns);
+  const longest = Math.max(S.longest, streak);
+  if (streak > S.longest) { S.longest = streak; save(); }
+
+  setText('d-greeting', greeting());
+  setText('d-name', name || 'Welcome');
+
+  // Badge
+  const badge = document.getElementById('d-badge');
+  if (badge) badge.innerHTML = isPro
+    ? '<svg width="9" height="9" viewBox="0 0 9 9" fill="currentColor"><path d="M4.5 1L5.5 3.5H8L5.8 5L6.7 7.5L4.5 6L2.3 7.5L3.2 5L1 3.5H3.5L4.5 1Z"/></svg> Pro'
+    : '<svg width="9" height="9" viewBox="0 0 9 9" fill="currentColor"><path d="M4.5 1L5.5 3.5H8L5.8 5L6.7 7.5L4.5 6L2.3 7.5L3.2 5L1 3.5H3.5L4.5 1Z"/></svg> Free';
+  if (badge) badge.className = isPro ? 'badge badge-pro' : 'badge';
+
+  // Ring
+  const circ = 502.65;
+  const pct = Math.min(streak / 30, 1);
+  const arc = document.getElementById('ring-arc');
+  if (arc) {
+    arc.style.strokeDashoffset = circ - pct * circ;
+    arc.style.stroke = missed >= 2 && !hit ? 'var(--recovery)' : 'var(--accent)';
+  }
+  setText('ring-num', streak);
+
+  // Habit + status
+  setText('d-habit', habit.name || 'Your habit');
+  const statusEl = document.getElementById('d-status');
+  if (statusEl) {
+    if (hit) {
+      statusEl.textContent = streak > 1 ? `${streak} days in a row. Keep it up.` : 'Done for today. Great start.';
+      statusEl.style.color = 'var(--success)';
+    } else if (missed >= 2) {
+      statusEl.textContent = `${missed} day${missed > 1 ? 's' : ''} missed. Time to recover.`;
+      statusEl.style.color = 'var(--recovery)';
+    } else if (missed === 1) {
+      statusEl.textContent = 'Yesterday counts. Check in now to keep your streak.';
+      statusEl.style.color = 'var(--accent)';
+    } else {
+      statusEl.textContent = streak > 0 ? 'Make today count.' : 'Start your streak today.';
+      statusEl.style.color = 'var(--muted)';
+    }
+  }
+
+  // CTA
+  const cta = document.getElementById('d-cta');
+  if (cta) {
+    if (hit) {
+      cta.innerHTML = `<div class="row" style="justify-content:center;gap:12px;padding:15px;background:var(--success-f);border:1px solid var(--success-b);border-radius:var(--r);">
+        <div class="pop" style="width:26px;height:26px;background:var(--success);border-radius:50%;display:flex;align-items:center;justify-content:center;">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 6.5L5.5 10L11 3" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <p style="color:var(--success);font-weight:500;font-size:0.9375rem;">Done for today</p>
+      </div>`;
+    } else {
+      cta.innerHTML = `<button class="btn btn-primary" onclick="doCheckin();renderDash();">
+        <svg width="17" height="17" viewBox="0 0 17 17" fill="none"><path d="M2.5 8.5L6.5 12.5L14 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Mark today as done
+      </button>`;
+    }
+  }
+
+  // Stats
+  setText('d-longest', longest);
+  setText('d-total', checkIns.length);
+
+  // Week dots
+  renderWeek();
+
+  // Recovery card
+  const recCard = document.getElementById('d-rec');
+  if (recCard) {
+    if (missed >= 2 && !hit) {
+      recCard.style.display = 'block';
+      const msg = document.getElementById('d-rec-msg');
+      if (msg) msg.textContent = `You've missed ${missed} day${missed > 1 ? 's' : ''}. That's fixable — let's build back.`;
+    } else {
+      recCard.style.display = 'none';
+    }
+  }
+}
+
+function renderWeek() {
+  const t = today();
+  const set = new Set(S.checkIns);
+  const dots = document.getElementById('d-dots');
+  const lbls = document.getElementById('d-dlbls');
+  if (!dots || !lbls) return;
+  dots.innerHTML = '';
+  lbls.innerHTML = '';
+
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const ds = d.toISOString().split('T')[0];
+    const isT = ds === t;
+    const hit = set.has(ds);
+    const past = ds < t;
+
+    let cls = 'dot';
+    if (hit) cls += ' hit';
+    else if (past && S.checkIns.length) cls += ' miss';
+    if (isT) cls += ' now';
+
+    dots.innerHTML += `<div class="${cls}"></div>`;
+    const lbl = d.toLocaleDateString('en-GB', { weekday: 'short' })[0];
+    lbls.innerHTML += `<div style="text-align:center;font-size:0.625rem;color:${isT ? 'var(--accent)' : 'var(--muted)'};font-weight:${isT ? '500' : '400'};padding-top:4px;">${lbl}</div>`;
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// HISTORY RENDER
+// ═══════════════════════════════════════════════════
+
+function renderHistory() {
+  const t = today();
+  const set = new Set(S.checkIns);
+  const grid = document.getElementById('h-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+
+  // Build 28-day grid starting from Monday
+  const end = new Date(t + 'T00:00:00');
+  const start = new Date(end);
+  start.setDate(start.getDate() - 27);
+  // Pad to Monday
+  const dow = start.getDay();
+  const offset = dow === 0 ? -6 : 1 - dow;
+  start.setDate(start.getDate() + offset);
+
+  const cur = new Date(start);
+  const totalCells = Math.ceil((end - start) / 86400000) + 1 + 6; // extra padding
+  let checked28 = 0;
+
+  for (let i = 0; i < 42; i++) {
+    const ds = cur.toISOString().split('T')[0];
+    const isT = ds === t;
+    const future = ds > t;
+    const inWindow = ds >= new Date(end.getTime() - 27 * 86400000).toISOString().split('T')[0];
+    const hit = set.has(ds);
+    const past = ds < t;
+
+    if (hit && inWindow && !future) checked28++;
+
+    let cls = 'hist-cell';
+    if (future) cls += ' future';
+    else if (hit) cls += ' hit';
+    else if (past && S.checkIns.length) cls += ' miss';
+    if (isT) cls += ' now';
+
+    grid.innerHTML += `<div class="${cls}"></div>`;
+    cur.setDate(cur.getDate() + 1);
+    if (cur > end) break;
+  }
+
+  const rate = Math.round((checked28 / 28) * 100);
+  setText('h-rate', rate + '%');
+  setText('h-best', S.longest + ' days');
+
+  const ins = document.getElementById('h-insight');
+  if (ins) {
+    if (S.checkIns.length < 3) {
+      ins.textContent = 'Check in a few times to reveal your consistency pattern.';
+    } else if (rate >= 80) {
+      ins.textContent = `${rate}% completion. This habit is becoming part of you.`;
+    } else if (rate >= 50) {
+      ins.textContent = `${rate}% completion. Look at the days you miss — they share a pattern.`;
+    } else {
+      ins.textContent = `At ${rate}%, the habit is too hard or the trigger isn't right yet. Simplify it.`;
+    }
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// RECOVERY RENDER
+// ═══════════════════════════════════════════════════
+
+function renderRecovery() {
+  const missed = missedDays(S.checkIns);
+  const streak = calcStreak(S.checkIns);
+  const hit = S.checkIns.includes(today());
+  const recDays = Math.min(streak, 3);
+
+  // Headline
+  const h = document.getElementById('rec-h');
+  if (h) {
+    if (missed >= 7) h.innerHTML = `${missed} days off.<br>Let's fix that.`;
+    else if (missed >= 3) h.innerHTML = `${missed} days away.<br>Welcome back.`;
+    else h.innerHTML = `You slipped.<br>That's human.`;
+  }
+
+  // Segments
+  const segs = document.querySelectorAll('.rec-seg');
+  segs.forEach((s, i) => {
+    s.classList.remove('done', 'cur');
+    if (i < recDays) s.classList.add('done');
+    else if (i === recDays) s.classList.add('cur');
+  });
+
+  // Progress text
+  const pt = document.getElementById('rec-prog');
+  if (pt) {
+    const msgs = [
+      'Check in today to begin',
+      'Day 1 done. Two more to rebuild.',
+      'Day 2 done. One more to lock it in.',
+      'Recovery complete. Streak restored.',
+    ];
+    pt.textContent = msgs[Math.min(recDays, 3)];
+  }
+
+  // Day rows
+  ['rd1','rd2','rd3'].forEach((id, i) => {
+    const row = document.getElementById(id);
+    const circle = document.getElementById(id + 'c');
+    if (!row || !circle) return;
+    if (i < recDays) {
+      row.style.opacity = '1';
+      circle.style.background = 'var(--success)';
+      circle.innerHTML = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6L5 9L10 3" stroke="white" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    } else {
+      row.style.opacity = i === recDays ? '1' : '0.4';
+    }
+  });
+
+  // Quote
+  const qs = [
+    '"Consistency is not perfection. It\'s choosing to return."',
+    '"The person who restarts after failing is stronger than the one who never fell."',
+    '"You don\'t build habits by being perfect. You build them by not quitting."',
+    '"Your streak doesn\'t define you. Your decision to come back does."',
+  ];
+  setText('rec-q', qs[missed % qs.length]);
+
+  // CTA button
+  const btn = document.getElementById('rec-btn');
+  if (btn) {
+    if (hit) {
+      btn.textContent = '✓ Today done — come back tomorrow';
+      btn.disabled = true;
+    } else {
+      btn.disabled = false;
+      btn.innerHTML = `<svg width="17" height="17" viewBox="0 0 17 17" fill="none"><path d="M2.5 8.5L6.5 12.5L14 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Day ${recDays + 1}: Check in now`;
+    }
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// PREMIUM RENDER
+// ═══════════════════════════════════════════════════
+
+function renderPremium() {
+  const ab = document.getElementById('p-annual-btn');
+  const mb = document.getElementById('p-monthly-btn');
+  if (S.isPro) {
+    if (ab) { ab.textContent = '✓ You\'re on Pro'; ab.disabled = true; }
+    if (mb) mb.style.display = 'none';
+  } else {
+    if (ab) { ab.textContent = 'Start free 7-day trial'; ab.disabled = false; }
+    if (mb) mb.style.display = '';
+  }
+}
+
+function buyPro(plan) {
+  // In production: open payment flow (Stripe/RevenueCat)
+  // For demo: activate immediately
+  S.isPro = true;
+  save();
+  const btn = document.getElementById('p-annual-btn');
+  if (btn) {
+    btn.textContent = '✓ Pro activated!';
+    btn.style.background = 'var(--success)';
+    btn.style.color = '#fff';
+  }
+  setTimeout(() => go('dash'), 1300);
+}
+
+// ═══════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════
+
+function setText(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = val;
+}
+
+// ═══════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════
+
+function init() {
+  load();
+
+  // Restore category selection
+  if (S.habit.cat) {
+    document.querySelectorAll('#cat-grid .pill').forEach(p => {
+      p.classList.toggle('sel', p.dataset.cat === S.habit.cat);
+    });
+  }
+
+  // Pre-fill inputs if returning
+  setVal('in-habit', S.habit.name);
+  setVal('in-name', S.name);
+  setVal('in-why', S.habit.why);
+
+  if (S.habit.name && S.name) {
+    // Returning user — go to last screen (default dash)
+    go(S.screen === 'onboard' ? 'dash' : (S.screen || 'dash'));
+  } else if (S.habit.name && !S.name) {
+    // Mid-onboarding
+    showObStep(S.obStep || 1);
+  } else {
+    // First time
+    document.getElementById('s-onboard').classList.add('active');
+    showObStep(0);
+  }
+}
+
+function setVal(id, val) {
+  const el = document.getElementById(id);
+  if (el && val) el.value = val;
+}
+
+function showObStep(step) {
+  document.querySelectorAll('[id^="ob-"]').forEach(e => e.style.display = 'none');
+  const el = document.getElementById('ob-' + step);
+  if (el) { el.style.display = 'flex'; el.style.flexDirection = 'column'; }
+}
+
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}
+
+// ── Demo mode: seed some data for presentation ──
+function seedDemo() {
+  if (S.checkIns.length > 0) return; // only seed on fresh start
+  // Don't auto-seed — let users experience from scratch
+}
+
+init();
+seedDemo();
+</script>
+</body>
+</html>
